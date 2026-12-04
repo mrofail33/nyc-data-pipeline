@@ -20,6 +20,12 @@ def create_table():
             cursor.execute(SCHEMA_PATH.read_text())
 
 
+def to_rows(df):
+    """Convert to tuples, with None for missing values. PostgreSQL rejects NaT."""
+    # Without object columns, pandas turns None back into NaT.
+    return [tuple(row) for row in df.astype(object).where(df.notna(), None).to_numpy()]
+
+
 def load_records(df):
     """Insert cleaned records into PostgreSQL."""
     if df.empty:
@@ -27,7 +33,7 @@ def load_records(df):
         return 0
 
     columns = list(df.columns)
-    values = [tuple(row) for row in df.where(df.notna(), None).to_numpy()]
+    values = to_rows(df)
 
     insert_sql = f"""
         INSERT INTO service_requests ({", ".join(columns)})

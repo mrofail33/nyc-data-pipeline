@@ -1,5 +1,6 @@
 import pandas as pd
 
+from src.categories import match_categories
 from src.extract import FIELDS
 
 
@@ -45,6 +46,7 @@ def transform_311_records(records):
     df["borough"] = df["borough"].str.upper()
     df["status"] = df["status"].str.upper()
     df["complaint_type"] = df["complaint_type"].str.title()
+    df["complaint_type"] = match_categories(df["complaint_type"])
     df["descriptor"] = df["descriptor"].str.title()
     df["city"] = df["city"].str.title()
     df["incident_zip"] = df["incident_zip"].str[:5]
