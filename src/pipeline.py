@@ -1,6 +1,22 @@
+from pathlib import Path
+
 from src.extract import extract_311_records
 from src.load import create_table, load_records
-from src.transform import transform_311_records
+from src.transform import split_311_records
+
+REJECTS_PATH = Path("data/rejected_records.csv")
+
+
+def report_rejects(rejected, path=REJECTS_PATH):
+    """Print a count per reason and save every rejected record, so nothing is dropped silently."""
+    if rejected.empty:
+        print("Transform: rejected 0 records.")
+        return
+    for reason, count in rejected["reason"].value_counts().items():
+        print(f"Transform: rejected {count} records ({reason}).")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    rejected.to_csv(path, index=False)
+    print(f"Transform: saved rejected records to {path}.")
 
 
 def run_pipeline():
@@ -9,8 +25,9 @@ def run_pipeline():
     print(f"Extract: downloaded {len(raw_records)} records.")
 
     print("Transform: cleaning records with pandas...")
-    cleaned_records = transform_311_records(raw_records)
+    cleaned_records, rejected_records = split_311_records(raw_records)
     print(f"Transform: prepared {len(cleaned_records)} clean records.")
+    report_rejects(rejected_records)
 
     print("Load: creating table if needed...")
     create_table()
