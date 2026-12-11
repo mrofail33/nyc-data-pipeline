@@ -12,6 +12,10 @@ Transformations deduplicate request IDs, reject rows without a request ID or a v
 
 Nothing is dropped silently. Each run prints how many records were rejected for each reason (`missing unique_key`, `duplicate unique_key`, `missing created_date`, `unparseable created_date`) and saves them, with the original values, to `data/rejected_records.csv`. Cleaned plus rejected always equals what was downloaded.
 
+## Analysis
+
+[`notebooks/response_time_analysis.ipynb`](notebooks/response_time_analysis.ipynb) looks at response time by complaint type and borough in a frozen random sample of 10,000 requests from the week of 19 October 2026, cleaned by this pipeline's `split_311_records`. It opens with a plain-language summary. Response time depends on complaint type far more than on borough. Housing-condition complaints have a median of 7 to 10 days and a p95 of 27 to 34 days. The borough gap mostly reflects how many of a borough's requests go to the housing agency. `tests/test_response_time_sample.py` pins the numbers that summary quotes. `python -m notebooks.fetch_sample` rebuilds the sample.
+
 ## Run
 
 ```bash
@@ -45,7 +49,7 @@ A full run on 2026-12-04 loaded 10,000 live records into PostgreSQL 17. A second
 
 ## Next
 
-- Analysis notebook: response time by complaint type and borough, with a written finding.
+- Repeat the response-time analysis on a winter week, when heat complaints peak.
 - Save unmatched complaint types next to the rejects file, so review doesn't depend on reading console output.
 - Incremental loads by `created_date`, so repeated runs fetch only new records.
 
