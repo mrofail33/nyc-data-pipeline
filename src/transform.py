@@ -23,21 +23,47 @@ def _clean_text(value):
     return str(value).strip()
 
 
+REJECT_COLUMNS = ["unique_key", "created_date", "reason"]
+
+
 def transform_311_records(records):
     """Clean and organize raw NYC 311 records with pandas."""
+    cleaned, _ = split_311_records(records)
+    return cleaned
+
+
+def split_311_records(records):
+    """Return (cleaned records, rejected records with the reason each was dropped)."""
     df = pd.DataFrame(records)
 
+    empty = pd.DataFrame(columns=FIELDS + ["resolution_time_hours", "created_month"])
     if df.empty:
-        return pd.DataFrame(columns=FIELDS + ["resolution_time_hours", "created_month"])
+        return empty, pd.DataFrame(columns=REJECT_COLUMNS)
 
     df = df.reindex(columns=FIELDS)
+    rejects = []
 
-    df = df.drop_duplicates(subset=["unique_key"])
-    df = df.dropna(subset=["unique_key", "created_date"])
+    def reject(mask, reason):
+        dropped = df.loc[mask, ["unique_key", "created_date"]].copy()
+        dropped["reason"] = reason
+        rejects.append(dropped)
+        return df.loc[~mask]
 
-    df["created_date"] = pd.to_datetime(df["created_date"], errors="coerce")
+    df = reject(df["unique_key"].isna(), "missing unique_key")
+    df = reject(df.duplicated(subset=["unique_key"]), "duplicate unique_key")
+    df = reject(df["created_date"].isna(), "missing created_date")
+
+    # Reject before converting, so the rejects file keeps the original text.
+    created = pd.to_datetime(df["created_date"], errors="coerce")
     df["closed_date"] = pd.to_datetime(df["closed_date"], errors="coerce")
-    df = df.dropna(subset=["created_date"])
+    df = reject(created.isna(), "unparseable created_date")
+    df["created_date"] = created[created.notna()]
+
+    rejected = pd.concat(rejects, ignore_index=True)
+    rejected["created_date"] = rejected["created_date"].astype("string")
+    if df.empty:
+        # Every record was rejected. The text cleaning below needs at least one row.
+        return empty, rejected
 
     for column in TEXT_COLUMNS:
         df[column] = df[column].apply(_clean_text)
@@ -60,7 +86,7 @@ def transform_311_records(records):
 
     df["created_month"] = df["created_date"].dt.to_period("M").astype(str)
 
-    return df[
+    cleaned = df[
         [
             "unique_key",
             "created_date",
@@ -80,3 +106,4 @@ def transform_311_records(records):
             "created_month",
         ]
     ]
+    return cleaned, rejected

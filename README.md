@@ -8,7 +8,9 @@ A Python ETL pipeline that retrieves NYC 311 requests, cleans them with pandas, 
 
 NYC Open Data API -> pandas transformation -> PostgreSQL -> SQL analysis and optional charts.
 
-Transformations deduplicate request IDs, reject rows without a request ID or creation date, normalize text/date fields, fill missing text with `Unknown`, and calculate resolution time and creation month. Misspelled complaint types are matched to the official NYC 311 list. Values that match nothing, or several types, keep their text and are printed for manual review.
+Transformations deduplicate request IDs, reject rows without a request ID or a valid creation date, normalize text/date fields, fill missing text with `Unknown`, and calculate resolution time and creation month. Misspelled complaint types are matched to the official NYC 311 list. Values that match nothing, or several types, keep their text and are printed for manual review.
+
+Nothing is dropped silently. Each run prints how many records were rejected for each reason (`missing unique_key`, `duplicate unique_key`, `missing created_date`, `unparseable created_date`) and saves them, with the original values, to `data/rejected_records.csv`. Cleaned plus rejected always equals what was downloaded.
 
 ## Run
 
@@ -36,4 +38,17 @@ A full run on 2026-12-04 loaded 10,000 live records into PostgreSQL 17. A second
 
 ## Limitations
 
-This is a local pipeline. Results describe a point-in-time API response and vary as public data changes. Loading and chart generation require the configured PostgreSQL service.
+- A local, run-on-demand pipeline: no scheduler, and each run downloads the newest `RECORD_LIMIT` records rather than an incremental window.
+- Results describe a point-in-time API response and change as the public data changes.
+- Unmatched complaint types are printed for review, not saved to a review table.
+- Loading and chart generation need the configured PostgreSQL service; only extract and transform run without it.
+
+## Next
+
+- Analysis notebook: response time by complaint type and borough, with a written finding.
+- Save unmatched complaint types next to the rejects file, so review doesn't depend on reading console output.
+- Incremental loads by `created_date`, so repeated runs fetch only new records.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
