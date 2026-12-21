@@ -1,0 +1,10 @@
+test_forecast (test_lab.Tests.test_forecast) ... ok
+test_invalid (test_lab.Tests.test_invalid) ... ok
+test_replay (test_lab.Tests.test_replay) ... ok
+test_rollback (test_lab.Tests.test_rollback) ... ok
+test_weighted (test_lab.Tests.test_weighted) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.008s
+
+OK

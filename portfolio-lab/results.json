@@ -1,0 +1,34 @@
+{
+  "columns": [
+    "unit",
+    "arrivals",
+    "occupancy_pct",
+    "full_days"
+  ],
+  "kpis": [
+    [
+      "ED",
+      5368,
+      73.29,
+      1
+    ],
+    [
+      "MED",
+      4195,
+      83.7,
+      12
+    ],
+    [
+      "SURG",
+      2890,
+      86.0,
+      47
+    ]
+  ],
+  "forecast": {
+    "train_days": 84,
+    "test_days": 29,
+    "model_mae": 2.5124580800922405,
+    "weekly_baseline_mae": 4.448275862068965
+  }
+}
