@@ -1,0 +1,18 @@
+test_A1_volume (test_dashboard.Acceptance.test_A1_volume) ... ok
+test_A2_filter (test_dashboard.Acceptance.test_A2_filter) ... ok
+test_A3_missing (test_dashboard.Acceptance.test_A3_missing) ... ok
+test_A4_ids (test_dashboard.Acceptance.test_A4_ids) ... ok
+test_A5_privacy (test_dashboard.Acceptance.test_A5_privacy) ... ok
+test_A6_escaping (test_dashboard.Acceptance.test_A6_escaping) ... ok
+test_A7_simulation (test_dashboard.Acceptance.test_A7_simulation) ... ok
+test_A8_total (test_dashboard.Acceptance.test_A8_total) ... ok
+test_forecast (test_lab.Tests.test_forecast) ... ok
+test_invalid (test_lab.Tests.test_invalid) ... ok
+test_replay (test_lab.Tests.test_replay) ... ok
+test_rollback (test_lab.Tests.test_rollback) ... ok
+test_weighted (test_lab.Tests.test_weighted) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 0.098s
+
+OK

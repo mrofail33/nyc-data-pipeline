@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Operations review</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f6f1;color:#122f38;font:16px/1.45 system-ui}
+main{width:min(1060px,94%);margin:auto;padding:34px 0}
+nav,header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+nav{border-bottom:1px solid #b7c8c5;padding-bottom:18px}button,select{font:inherit;border:1px solid #acbfbe;border-radius:6px;background:white;padding:9px 14px;color:inherit;cursor:pointer;max-width:100%}
+button[aria-pressed=true]{background:#113e46;color:white}header{margin:25px 0}h1{font:normal clamp(29px,4vw,43px) Georgia;margin:0}p{color:#475d63;margin:8px 0}
+#stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:22px}
+section{background:white;border:1px solid #d9e0dc;padding:18px;border-radius:10px}strong{font-size:32px;display:block;font-weight:550;font-variant-numeric:tabular-nums}
+table{width:100%;border-collapse:collapse;text-align:right;font-variant-numeric:tabular-nums}td,th{padding:12px 8px;border-bottom:1px solid #e1e6e1}th{font-size:14px}td:first-child,th:first-child{text-align:left}i{display:block;border-radius:4px;background:#0a8278;height:12px}td:nth-child(2){width:32%}
+#note{margin:18px 0}label{display:grid;gap:4px;font-size:14px}
+@media(max-width:650px){#stats{grid-template-columns:1fr;gap:6px}section{padding:10px}strong{font-size:22px;float:right}td,th{padding:9px 3px;font-size:12px}td:nth-child(2),th:nth-child(2){display:none}label{max-width:100%}button{font-size:14px}}
+</style>
+<main><nav><b>Operations review</b><div><button id="city">NYC 311</button> <button id="hospital">Hospital simulation</button></div></nav>
+<header><div><h1 id="headline"></h1><p id="subtitle"></p></div><label id="filter">Complaint type<select id="menu"></select></label></header>
+<div id="stats" aria-live="polite"></div><section><table><thead></thead><tbody></tbody></table></section><p id="note"></p></main>
+<script>
+const data=DATA_HERE;
+const el=s=>document.querySelector(s),fmt=n=>n.toLocaleString("en-US");
+function add(root,tag,txt){const node=document.createElement(tag);node.textContent=txt;root.append(node);return node}
+const menu=el('#menu');for(const label of Object.keys(data.city).sort()) add(menu,"option",label);menu.value="All types";
+function draw(city){
+ el("#city").setAttribute("aria-pressed",String(city));el("#hospital").setAttribute("aria-pressed",String(!city));
+ el("#filter").style.display=city?"grid":"none";
+ const rows=city?data.city[menu.value]:data.units;
+ const total=rows.reduce((a,x)=>a+x[1],0),valid=rows.reduce((a,x)=>a+x[2],0);
+ el("#headline").textContent=city?"Service requests by borough":"Capacity by hospital unit";
+ el("#subtitle").textContent=city?"NYC Open Data sample · October 19–25, 2026":"120 simulated days · Fictional units";
+ const stats=city?[["Requests",total],["Valid durations",valid],["Excluded durations",total-valid]]:[["Total arrivals",total],["ER forecast MAE",+data.prediction.model_mae.toFixed(2)],["Weekly baseline MAE",+data.prediction.weekly_baseline_mae.toFixed(2)]];
+ el("#stats").replaceChildren();for(const [title,value] of stats)add(add(el("#stats"),"section",title),"strong",fmt(value));
+ el("thead").replaceChildren();const head=add(el("thead"),"tr","");
+ for(const title of (city?["Borough","Relative volume","Requests","Valid","Median hours"]:["Unit","Relative volume","Arrivals","Occupancy","Full days"]))add(head,"th",title);
+ el("tbody").replaceChildren();const max=Math.max(...rows.map(x=>x[1]));
+ for(const [name,n,k,v] of rows){let tr=add(el("tbody"),"tr","");add(tr,"td",name);add(add(tr,"td",""),"i","").style.width=(100*n/max)+"%";add(tr,"td",fmt(n));add(tr,"td",fmt(k)+(city?"":"%"));add(tr,"td",v===null?"—":fmt(v))}
+ el("#note").textContent=city?"Medians use nonnegative elapsed hours from creation to closure. Open or invalid records still count toward volume. Compare the same complaint type across boroughs. Small samples can be misleading.":"Occupancy uses total occupied bed-days divided by available bed-days. The ER model and prior-week baseline use 29 test days. Mean absolute error (MAE) is measured in arrivals. These are simulated results.";
+}
+menu.onchange=()=>draw(true);el("#city").onclick=()=>draw(true);el("#hospital").onclick=()=>draw(false);draw(true)
+</script></html>
